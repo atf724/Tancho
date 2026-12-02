@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>It is for Tancho</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #0c1220;
+      --page-glow: #17243b;
+      --panel: rgba(22, 32, 50, .88);
+      --panel-strong: #19253a;
+      --cell: #263650;
+      --cell-hover: #344967;
+      --cell-open: #131e30;
+      --line: rgba(174, 198, 232, .15);
+      --text: #edf4ff;
+      --muted: #9cacc4;
+      --accent: #73e0c1;
+      --accent-strong: #31c9a0;
+      --danger: #ff657a;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .34);
+      --cell-size: 34px;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; min-height: 100%; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at 50% -10%, var(--page-glow), transparent 62%), var(--page);
+      transition: background .25s, color .25s;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .app { width: min(1120px, 100%); margin: 0 auto; padding: 28px 22px 40px; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid var(--line);
+      border-radius: 15px; background: var(--panel); box-shadow: var(--shadow); font-size: 24px;
+    }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.1; letter-spacing: -.04em; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-button, .control-button {
+      display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+      cursor: pointer; transition: transform .16s, border-color .16s, background .16s;
+    }
+    .icon-button:hover, .control-button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .settings, .game-card {
+      border: 1px solid var(--line); border-radius: 20px; background: var(--panel); box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .settings { padding: 17px; margin-bottom: 16px; }
+    .settings-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1.1fr; gap: 13px; align-items: end; }
+    .field { min-width: 0; }
+    .field label, .field-title { display: block; margin: 0 0 7px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+    select, input[type="number"] {
+      width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px;
+      color: var(--text); background: var(--panel-strong);
+    }
+    select option { color: #172033; background: #fff; }
+    .custom-fields { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+    .custom-fields.visible { display: grid; }
+    .custom-fields label { font-size: 11px; }
+    .game-card { overflow: hidden; }
+    .hud {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+      padding: 14px 18px; border-bottom: 1px solid var(--line);
+    }
+    .counter {
+      min-width: 104px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--cell-open); font-variant-numeric: tabular-nums; text-align: center;
+    }
+    .counter-label { display: block; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; }
+    .counter strong { display: block; margin-top: 1px; font-size: 21px; line-height: 1.1; }
+    .timer { justify-self: end; }
+    .smile {
+      display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid var(--line); border-radius: 15px;
+      background: var(--cell); font-size: 25px; cursor: pointer; transition: transform .15s, background .15s;
+    }
+    .smile:hover { transform: scale(1.07) rotate(-5deg); background: var(--cell-hover); }
+    .game-tools {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px; border-bottom: 1px solid var(--line);
+    }
+    .tool-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .control-button.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, var(--panel)); }
+    .control-button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+    .game-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 20px; color: var(--muted); font-size: 12px; }
+    .result-restart {
+      min-height: 42px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 12px;
+      color: var(--text); background: var(--accent-strong); font-weight: 850; cursor: pointer;
+      transition: transform .16s, filter .16s;
+    }
+    .result-restart:hover { transform: translateY(-1px); filter: brightness(1.12); }
+    .board-viewport { max-height: min(68vh, 700px); overflow: auto; padding: 18px; overscroll-behavior: contain; }
+    .board {
+      display: grid; width: max-content; margin: 0 auto; gap: 3px; touch-action: manipulation;
+      user-select: none; -webkit-user-select: none;
+    }
+    .cell {
+      display: grid; width: var(--cell-size); height: var(--cell-size); place-items: center; padding: 0;
+      border: 1px solid rgba(255,255,255,.09); border-radius: 7px; background: var(--cell);
+      color: var(--text); font-size: 17px; font-weight: 850; line-height: 1; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 2px 3px rgba(0,0,0,.12);
+      transition: background .12s, transform .12s, border-color .12s, box-shadow .12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cell:not(.revealed):hover { z-index: 1; border-color: var(--accent); background: var(--cell-hover); transform: translateY(-1px); }
+    .cell.revealed { border-color: var(--line); background: var(--cell-open); box-shadow: none; cursor: default; animation: reveal .16s ease-out both; }
+    .cell.flagged:not(.revealed) { animation: flag-pop .2s ease-out; }
+    .cell.exploded { background: #8c2938; box-shadow: 0 0 18px rgba(255,68,95,.55); }
+    .cell.wrong-flag { background: rgba(255, 83, 106, .27); outline: 2px solid var(--danger); }
+    .cell.mine-shown { color: #ffb8c2; }
+    .cell.hint { z-index: 2; animation: hint-pulse .8s ease-in-out 3; outline: 2px solid var(--accent); }
+    .cell[data-number="1"] { color: #66aaff; } .cell[data-number="2"] { color: #54d991; }
+    .cell[data-number="3"] { color: #ff717a; } .cell[data-number="4"] { color: #b598ff; }
+    .cell[data-number="5"] { color: #f5a657; } .cell[data-number="6"] { color: #47d7d2; }
+    .cell[data-number="7"] { color: #f1f3ff; } .cell[data-number="8"] { color: #a3adbd; }
+    .help-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 0 18px 16px;
+      color: var(--muted); font-size: 12px;
+    }
+    .help-row strong { color: var(--text); }
+    .modal-backdrop {
+      position: fixed; z-index: 10; inset: 0; display: none; place-items: center; padding: 20px;
+      background: rgba(4, 9, 17, .72); backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(440px, 100%); padding: 24px; border: 1px solid var(--line); border-radius: 20px;
+      background: var(--panel-strong); box-shadow: var(--shadow); animation: reveal .18s ease-out;
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 23px; }
+    .modal p { margin: 0 0 17px; color: var(--muted); }
+    .modal-close { float: right; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--cell); cursor: pointer; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 16px 0; }
+    .stat { padding: 13px 8px; border: 1px solid var(--line); border-radius: 13px; background: var(--cell-open); text-align: center; }
+    .stat strong { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .record-list { margin: 0; padding: 0; list-style: none; }
+    .record-list li { display: flex; justify-content: space-between; gap: 15px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .record-list span { color: var(--muted); }
+    .shake { animation: shake .42s ease-in-out; }
+    body[data-theme="retro"] {
+      color-scheme: light; --page: #c0c0c0; --page-glow: #e4e4e4; --panel: #c0c0c0; --panel-strong: #c0c0c0;
+      --cell: #c0c0c0; --cell-hover: #d7d7d7; --cell-open: #c0c0c0; --line: #808080; --text: #111;
+      --muted: #454545; --accent: #153f9b; --accent-strong: #183c8b; --shadow: 3px 3px 0 #808080;
+      font-family: Tahoma, "MS Sans Serif", sans-serif;
+      background: #c0c0c0;
+    }
+    body[data-theme="retro"] .settings, body[data-theme="retro"] .game-card, body[data-theme="retro"] .modal {
+      border: 2px solid; border-color: #fff #555 #555 #fff; border-radius: 0; box-shadow: 2px 2px 0 #777; backdrop-filter: none;
+    }
+    body[data-theme="retro"] .cell, body[data-theme="retro"] .smile, body[data-theme="retro"] .icon-button,
+    body[data-theme="retro"] .control-button, body[data-theme="retro"] select, body[data-theme="retro"] input {
+      border: 2px solid; border-color: #fff #686868 #686868 #fff; border-radius: 0; box-shadow: none;
+    }
+    body[data-theme="retro"] .cell.revealed { border: 1px solid #888; }
+    body[data-theme="cyber"] {
+      --page: #080612; --page-glow: #291044; --panel: rgba(18, 12, 34, .94); --panel-strong: #160e2b;
+      --cell: #1c1236; --cell-hover: #311957; --cell-open: #100b20; --line: rgba(244, 77, 255, .26);
+      --text: #f5eaff; --muted: #b29bbf; --accent: #51f5ee; --accent-strong: #ff48da;
+      --shadow: 0 0 34px rgba(225, 47, 255, .14), 0 20px 55px rgba(0,0,0,.4);
+    }
+    body[data-theme="cyber"] .cell:not(.revealed) { box-shadow: inset 0 0 9px rgba(83, 245, 238, .09), 0 0 5px rgba(235,65,255,.12); }
+    body[data-theme="cyber"] .cell.mine-shown { text-shadow: 0 0 12px #ff4bdc; }
+    body.light {
+      color-scheme: light; --page: #edf3fa; --page-glow: #fff; --panel: rgba(255,255,255,.86); --panel-strong: #fff;
+      --cell: #dce7f3; --cell-hover: #cbdceb; --cell-open: #f1f5f9; --line: rgba(39,66,100,.16);
+      --text: #18283e; --muted: #64758c; --accent: #178c72; --accent-strong: #087c62; --shadow: 0 20px 60px rgba(31,56,86,.12);
+    }
+    body.light[data-theme="retro"] { color-scheme: light; }
+    @keyframes reveal { from { opacity: .55; transform: scale(.76); } to { opacity: 1; transform: scale(1); } }
+    @keyframes flag-pop { 45% { transform: translateY(-5px) scale(1.12); } 100% { transform: none; } }
+    @keyframes hint-pulse { 50% { box-shadow: 0 0 18px var(--accent); } }
+    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    @media (max-width: 760px) {
+      .app { padding: 18px 12px 28px; }
+      .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hud { padding: 11px; gap: 8px; }
+      .counter { min-width: 88px; padding: 7px 8px; }
+      .board-viewport { max-height: 62vh; padding: 13px 9px; }
+      .help-row { padding: 0 12px 14px; }
+    }
+    @media (max-width: 460px) {
+      :root { --cell-size: 31px; }
+      .app { padding: 13px 8px 24px; }
+      .masthead { margin-bottom: 13px; }
+      .brand-mark { width: 40px; height: 40px; }
+      .subtitle { font-size: 11px; }
+      .icon-button { min-height: 38px; padding: 0 9px; }
+      .settings { padding: 12px; }
+      .settings-grid { gap: 10px; }
+      .field label { font-size: 10px; }
+      .game-tools { padding: 10px 11px; }
+      .control-button { min-height: 38px; padding: 0 9px; font-size: 13px; }
+      .smile { width: 42px; height: 42px; }
+      .counter { min-width: 75px; }
+      .counter strong { font-size: 19px; }
+      .board { gap: 2px; }
+      .cell { border-radius: 5px; font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body data-theme="modern">
+  <main class="app">
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">💣</div>
+        <div><h1>Сапёр</h1><p class="subtitle">Спокойствие, логика и ни одной лишней мины.</p></div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="themeButton" type="button" aria-label="Сменить тему">🎨 <span>Тема</span></button>
+        <button class="icon-button" id="soundButton" type="button" aria-label="Выключить звук">🔊</button>
+        <button class="icon-button" id="statsButton" type="button">📊 <span>Статистика</span></button>
+      </div>
+    </header>
+
+    <section class="settings" aria-label="Настройки игры">
+      <div class="settings-grid">
+        <div class="field">
+          <label for="difficulty">Сложность</label>
+          <select id="difficulty">
+            <option value="beginner">🟢 Новичок · 9×9 · 10 мин</option>
+            <option value="intermediate">🟡 Любитель · 16×16 · 40 мин</option>
+            <option value="expert">🔴 Профессионал · 30×16 · 99 мин</option>
+            <option value="custom">⚙️ Свой режим</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gameMode">Режим игры</label>
+          <select id="gameMode">
+            <option value="classic">Классика</option>
+            <option value="attack">⚡ Гонка на время</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="themeSelect">Оформление</label>
+          <select id="themeSelect">
+            <option value="modern">Современное · тёмное</option>
+            <option value="retro">Windows 95/98</option>
+            <option value="cyber">Киберпанк · неон</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lightToggle">Светлая тема</label>
+          <select id="lightToggle">
+            <option value="off">Выключена</option>
+            <option value="on">Включена</option>
+          </select>
+        </div>
+      </div>
+      <div class="custom-fields" id="customFields" aria-label="Параметры своего режима">
+        <div class="field"><label for="customWidth">Ширина (5–60)</label><input id="customWidth" type="number" min="5" max="60" value="12"></div>
+        <div class="field"><label for="customHeight">Высота (5–40)</label><input id="customHeight" type="number" min="5" max="40" value="12"></div>
+        <div class="field"><label for="customMines">Мины</label><input id="customMines" type="number" min="1" value="20"></div>
+      </div>
+    </section>
+
+    <section class="game-card" id="gameCard" aria-label="Игровое поле">
+      <div class="hud">
+        <div class="counter"><span class="counter-label">МИНЫ</span><strong id="mineCounter">010</strong></div>
+        <button class="smile" id="restartButton" type="button" aria-label="Начать заново">🙂</button>
+        <div class="counter timer"><span class="counter-label" id="timerLabel">ВРЕМЯ</span><strong id="timer">0.0</strong></div>
+      </div>
+      <div class="game-tools">
+        <div class="tool-group">
+          <button class="control-button active" id="digMode" type="button" aria-pressed="true">⛏️ Копать</button>
+          <button class="control-button" id="flagMode" type="button" aria-pressed="false">🚩 Флажок</button>
+          <button class="control-button" id="hintButton" type="button">💡 Подсказка <span id="hintCount">2</span></button>
+        </div>
+        <div class="game-status" id="status" role="status" aria-live="polite">Первый клик всегда безопасен — вокруг него будет пустая зона.</div>
+      </div>
+      <div class="board-viewport" id="boardViewport">
+        <div class="board" id="board" role="grid" aria-label="Игровое поле Сапёр"></div>
+      </div>
+      <div class="help-row"><span><strong>ЛКМ</strong> открыть · <strong>ПКМ</strong> флажок · <strong>цифра + флажки</strong> быстрое открытие</span><span id="boardLabel">Новичок · 9×9</span></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <section class="modal">
+      <button class="modal-close" type="button" data-close="statsModal" aria-label="Закрыть">✕</button>
+      <h2 id="statsTitle">Ваша статистика</h2>
+      <p>Результаты сохраняются только в этом браузере.</p>
+      <div class="stats-grid">
+        <div class="stat"><strong id="gamesPlayed">0</strong><span>Игр</span></div>
+        <div class="stat"><strong id="gamesWon">0</strong><span>Побед</span></div>
+        <div class="stat"><strong id="winRate">0%</strong><span>Побед</span></div>
+      </div>
+      <h3>Лучшее время</h3>
+      <ul class="record-list" id="recordList"></ul>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+    (() => {
+      const PRESETS = {
+        beginner: { width: 9, height: 9, mines: 10, label: "Новичок" },
+        intermediate: { width: 16, height: 16, mines: 40, label: "Любитель" },
+        expert: { width: 30, height: 16, mines: 99, label: "Профессионал" }
+      };
+      const TIME_LIMITS = { beginner: 60, intermediate: 120, expert: 240 };
+      const STORAGE_KEY = "minesweeper-stats-v1";
+      const $ = (id) => document.getElementById(id);
+      const elements = {
+        body: document.body, difficulty: $("difficulty"), mode: $("gameMode"), theme: $("themeSelect"),
+        light: $("lightToggle"), custom: $("customFields"), width: $("customWidth"), height: $("customHeight"),
+        mines: $("customMines"), board: $("board"), viewport: $("boardViewport"), counter: $("mineCounter"),
+        timer: $("timer"), timerLabel: $("timerLabel"), smile: $("restartButton"), hint: $("hintButton"),
+        hintCount: $("hintCount"), status: $("status"), label: $("boardLabel"), card: $("gameCard"),
+        statsModal: $("statsModal")
+      };
+
+      let config = { ...PRESETS.beginner, key: "beginner" };
+      let cells = [];
+      let phase = "ready";
+      let inputMode = "dig";
+      let hints = 2;
+      let flags = 0;
+      let opened = 0;
+      let countedCurrentGame = false;
+      let startedAt = 0;
+      let frozenElapsed = 0;
+      let timerHandle = 0;
+      let soundEnabled = true;
+      let audioContext = null;
+      let stats = loadStats();
+      let lastFocus = null;
+
+      function loadStats() {
+        const fresh = { games: 0, wins: 0, best: {} };
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!parsed || typeof parsed !== "object") return fresh;
+          return {
+            games: Number.isSafeInteger(parsed.games) && parsed.games >= 0 ? parsed.games : 0,
+            wins: Number.isSafeInteger(parsed.wins) && parsed.wins >= 0 ? parsed.wins : 0,
+            best: parsed.best && typeof parsed.best === "object" ? parsed.best : {}
+          };
+        } catch (error) {
+          console.warn("Не удалось прочитать статистику из localStorage.", error);
+          return fresh;
+        }
+      }
+
+      function saveStats() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+        } catch (error) {
+          console.warn("Не удалось сохранить статистику в localStorage.", error);
+          announce("Не удалось сохранить статистику в этом браузере.");
+        }
+      }
+
+      function announce(message) { elements.status.textContent = message; }
+
+      function setTheme(theme) {
+        const valid = ["modern", "retro", "cyber"].includes(theme) ? theme : "modern";
+        elements.body.dataset.theme = valid;
+        elements.body.classList.toggle("light", valid === "modern" && elements.light.value === "on");
+      }
+
+      function currentConfig() {
+        if (elements.difficulty.value !== "custom") {
+          const key = elements.difficulty.value;
+          return { ...PRESETS[key], key };
+        }
+        const width = Number(elements.width.value);
+        const height = Number(elements.height.value);
+        const mines = Number(elements.mines.value);
+        const maxMines = Math.min(width * height - 9, 999);
+        if (!Number.isInteger(width) || width < 5 || width > 60 ||
+            !Number.isInteger(height) || height < 5 || height > 40 ||
+            !Number.isInteger(mines) || mines < 1 || mines > maxMines) {
+          throw new Error("Для своего режима укажите ширину 5–60, высоту 5–40 и допустимое число мин (не больше площади поля минус 9).");
+        }
+        return { width, height, mines, key: `custom-${width}x${height}-${mines}`, label: "Свой режим" };
+      }
+
+      function safeConfig() {
+        try { return currentConfig(); }
+        catch (error) {
+          announce(error.message);
+          return null;
+        }
+      }
+
+      function formatTime(seconds) { return Math.max(0, seconds).toFixed(1); }
+
+      function updateHeader() {
+        elements.label.textContent = `${config.label} · ${config.width}×${config.height}`;
+        elements.board.style.gridTemplateColumns = `repeat(${config.width}, var(--cell-size))`;
+        elements.counter.textContent = String(config.mines - flags).padStart(3, "0");
+        elements.hintCount.textContent = String(hints);
+        elements.hint.disabled = hints <= 0 || phase === "won" || phase === "lost";
+        elements.timerLabel.textContent = elements.mode.value === "attack" ? "ОСТАЛОСЬ" : "ВРЕМЯ";
+      }
+
+      function restart(message = "Первый клик всегда безопасен — вокруг него будет пустая зона.") {
+        const nextConfig = safeConfig();
+        if (!nextConfig) return;
+        config = nextConfig;
+        clearInterval(timerHandle);
+        timerHandle = 0;
+        phase = "ready";
+        hints = 2;
+        flags = 0;
+        opened = 0;
+        countedCurrentGame = false;
+        startedAt = 0;
+        frozenElapsed = 0;
+        cells = Array.from({ length: config.width * config.height }, () => ({
+          mine: false, revealed: false, flagged: false, adjacent: 0, exploded: false, wrongFlag: false, hint: false
+        }));
+        elements.smile.textContent = elements.body.dataset.theme === "retro" ? "🙂" : "🙂";
+        elements.timer.textContent = "0.0";
+        elements.board.replaceChildren();
+        const fragment = document.createDocumentFragment();
+        cells.forEach((cell, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "cell";
+          button.dataset.index = String(index);
+          button.setAttribute("role", "gridcell");
+          button.setAttribute("aria-label", `Закрытая клетка, ряд ${Math.floor(index / config.width) + 1}, столбец ${index % config.width + 1}`);
+          fragment.append(button);
+        });
+        elements.board.append(fragment);
+        updateHeader();
+        announce(message);
+      }
+
+      function timeLimit() {
+        if (config.key.startsWith("custom-")) {
+          const areaRatio = config.width * config.height / (16 * 16);
+          return Math.max(60, Math.min(300, Math.round(areaRatio * 120 / 30) * 30));
+        }
+        return TIME_LIMITS[config.key] || 120;
+      }
+
+      function neighbours(index) {
+        const x = index % config.width;
+        const y = Math.floor(index / config.width);
+        const result = [];
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < config.width && ny >= 0 && ny < config.height) result.push(ny * config.width + nx);
+          }
+        }
+        return result;
+      }
+
+      function placeMines(firstIndex) {
+        const safe = new Set([firstIndex, ...neighbours(firstIndex)]);
+        const available = [];
+        for (let index = 0; index < cells.length; index++) {
+          if (!safe.has(index)) available.push(index);
+        }
+        for (let index = available.length - 1; index > 0; index--) {
+          const swap = Math.floor(Math.random() * (index + 1));
+          [available[index], available[swap]] = [available[swap], available[index]];
+        }
+        for (const index of available.slice(0, config.mines)) cells[index].mine = true;
+        cells.forEach((cell, index) => {
+          if (!cell.mine) cell.adjacent = neighbours(index).reduce((sum, neighbour) => sum + Number(cells[neighbour].mine), 0);
+        });
+      }
+
+      function startClock() {
+        phase = "playing";
+        startedAt = performance.now();
+        if (!countedCurrentGame) {
+          countedCurrentGame = true;
+          stats.games++;
+          saveStats();
+        }
+        elements.smile.textContent = "😮";
+        timerHandle = window.setInterval(updateClock, 50);
+      }
+
+      function elapsedSeconds() {
+        if (phase === "playing") return Math.max(0, (performance.now() - startedAt) / 1000);
+        return frozenElapsed;
+      }
+
+      function updateClock() {
+        const elapsed = elapsedSeconds();
+        if (elements.mode.value === "attack") {
+          const remaining = timeLimit() - elapsed;
+          elements.timer.textContent = formatTime(remaining);
+          if (remaining <= 0 && phase === "playing") {
+            playSound("explosion");
+            finish(false, "Время вышло! Попробуйте ещё раз.");
+          }
+        } else elements.timer.textContent = formatTime(elapsed);
+      }
+
+      function cellButton(index) { return elements.board.children[index]; }
+
+      function renderCell(index, delay = 0) {
+        const cell = cells[index], button = cellButton(index);
+        if (!button) return;
+        button.className = "cell";
+        button.removeAttribute("data-number");
+        button.style.animationDelay = delay ? `${Math.min(delay, 220)}ms` : "";
+        let label = "Закрытая клетка";
+        if (cell.revealed) {
+          button.classList.add("revealed");
+          if (cell.exploded) button.classList.add("exploded");
+          if (cell.mine) {
+            button.classList.add("mine-shown");
+            button.textContent = "✹";
+            label = cell.exploded ? "Взорвавшаяся мина" : "Мина";
+          } else if (cell.adjacent > 0) {
+            button.textContent = String(cell.adjacent);
+            button.dataset.number = String(cell.adjacent);
+            label = `${cell.adjacent} мин рядом`;
+          } else {
+            button.textContent = "";
+            label = "Пустая клетка";
+          }
+        } else if (cell.flagged) {
+          button.classList.add("flagged");
+          button.textContent = "🚩";
+          label = "Флажок";
+        } else button.textContent = "";
+        if (cell.wrongFlag) {
+          button.classList.add("wrong-flag");
+          button.textContent = "✕";
+          label = "Неверно поставленный флажок";
+        }
+        if (cell.hint) button.classList.add("hint");
+        button.setAttribute("aria-label", `${label}, ряд ${Math.floor(index / config.width) + 1}, столбец ${index % config.width + 1}`);
+      }
+
+      function revealFrom(startIndex) {
+        const start = cells[startIndex];
+        if (start.revealed || start.flagged || phase === "won" || phase === "lost") return;
+        if (phase === "ready") {
+          placeMines(startIndex);
+          startClock();
+        }
+        if (start.mine) {
+          start.revealed = true;
+          start.exploded = true;
+          opened++;
+          renderCell(startIndex);
+          playSound("explosion");
+          finish(false, "Бум! В следующий раз первый клик не подведёт.");
+          return;
+        }
+        const queue = [startIndex];
+        const visited = new Set(queue);
+        const revealedNow = [];
+        for (let cursor = 0; cursor < queue.length; cursor++) {
+          const index = queue[cursor], cell = cells[index];
+          if (cell.revealed || cell.flagged || cell.mine) continue;
+          cell.revealed = true;
+          opened++;
+          revealedNow.push(index);
+          if (cell.adjacent === 0) {
+            for (const neighbour of neighbours(index)) {
+              if (!visited.has(neighbour) && !cells[neighbour].revealed && !cells[neighbour].flagged) {
+                visited.add(neighbour);
+                queue.push(neighbour);
+              }
+            }
+          }
+        }
+        revealedNow.forEach((index, order) => renderCell(index, order < 12 ? order * 9 : 0));
+        playSound(revealedNow.length > 1 ? "cascade" : "open");
+        if (opened === cells.length - config.mines) finish(true);
+        else updateHeader();
+      }
+
+      function toggleFlag(index) {
+        if (phase === "won" || phase === "lost" || cells[index].revealed) return;
+        const cell = cells[index];
+        if (!cell.flagged && flags >= config.mines) {
+          announce(`Флажков уже ${config.mines} — снимите один, чтобы поставить новый.`);
+          return;
+        }
+        cell.flagged = !cell.flagged;
+        flags += cell.flagged ? 1 : -1;
+        renderCell(index);
+        updateHeader();
+        playSound("flag");
+      }
+
+      function chord(index) {
+        const cell = cells[index];
+        if (!cell.revealed || cell.adjacent === 0) return false;
+        const around = neighbours(index);
+        const adjacentFlags = around.filter((i) => cells[i].flagged).length;
+        if (adjacentFlags !== cell.adjacent) return false;
+        const targets = around.filter((i) => !cells[i].revealed && !cells[i].flagged);
+        if (!targets.length) return true;
+        for (const target of targets) {
+          if (cells[target].mine) {
+            cells[target].revealed = true;
+            cells[target].exploded = true;
+            opened++;
+            renderCell(target);
+            playSound("explosion");
+            finish(false, "Неверный флажок! Аккорд-клик открыл мину.");
+            return true;
+          }
+        }
+        targets.forEach(revealFrom);
+        return true;
+      }
+
+      function handleCell(index, action) {
+        if (!Number.isInteger(index) || index < 0 || index >= cells.length) return;
+        if (action === "flag") {
+          toggleFlag(index);
+          return;
+        }
+        if (cells[index].revealed) {
+          if (chord(index)) return;
+          return;
+        }
+        revealFrom(index);
+      }
+
+      function finish(won, message) {
+        if (phase === "won" || phase === "lost") return;
+        frozenElapsed = elapsedSeconds();
+        clearInterval(timerHandle);
+        timerHandle = 0;
+        phase = won ? "won" : "lost";
+        elements.timer.textContent = elements.mode.value === "attack"
+          ? formatTime(timeLimit() - frozenElapsed)
+          : formatTime(frozenElapsed);
+        if (won) {
+          elements.smile.textContent = "😎";
+          stats.wins++;
+          const previous = Number(stats.best[config.key]);
+          if (!Number.isFinite(previous) || frozenElapsed < previous) stats.best[config.key] = Number(frozenElapsed.toFixed(1));
+          announce(`Поле разминировано за ${formatTime(frozenElapsed)} с. Отличная работа!`);
+          playSound("win");
+        } else {
+          elements.smile.textContent = "😵";
+          revealMines();
+          elements.card.classList.remove("shake");
+          void elements.card.offsetWidth;
+          elements.card.classList.add("shake");
+          announce(message || "Мина взорвалась. Попробуйте ещё раз.");
+        }
+        const restartButton = document.createElement("button");
+        restartButton.type = "button";
+        restartButton.className = "result-restart";
+        restartButton.textContent = "🔄 Играть снова";
+        restartButton.addEventListener("click", () => restart("Новая игра готова. Первый клик безопасен."));
+        elements.status.append(restartButton);
+        saveStats();
+        updateHeader();
+      }
+
+      function revealMines() {
+        const mines = [];
+        cells.forEach((cell, index) => {
+          if (cell.mine) {
+            mines.push(index);
+            cell.revealed = true;
+          } else if (cell.flagged) cell.wrongFlag = true;
+        });
+        mines.forEach((index, order) => {
+          window.setTimeout(() => renderCell(index, 0), Math.min(order * 22, 700));
+        });
+        cells.forEach((cell, index) => { if (cell.wrongFlag) renderCell(index); });
+      }
+
+      function useHint() {
+        if (hints <= 0 || phase === "won" || phase === "lost") return;
+        if (phase === "ready") {
+          announce("Сначала откройте клетку — тогда радар найдёт безопасную подсказку.");
+          return;
+        }
+        const candidates = cells.map((cell, index) => ({ cell, index }))
+          .filter(({ cell }) => !cell.mine && !cell.revealed && !cell.flagged);
+        if (!candidates.length) {
+          announce("Нет закрытых безопасных клеток для подсказки.");
+          return;
+        }
+        const selected = candidates.find(({ cell }) => cell.adjacent === 0) || candidates[0];
+        hints--;
+        selected.cell.hint = true;
+        renderCell(selected.index);
+        window.setTimeout(() => {
+          selected.cell.hint = false;
+          if (selected.cell.revealed) renderCell(selected.index);
+          else renderCell(selected.index);
+        }, 2600);
+        announce("Радар подсветил гарантированно безопасную клетку.");
+        playSound("hint");
+        updateHeader();
+      }
+
+      function setInputMode(mode) {
+        inputMode = mode;
+        $("digMode").classList.toggle("active", mode === "dig");
+        $("flagMode").classList.toggle("active", mode === "flag");
+        $("digMode").setAttribute("aria-pressed", String(mode === "dig"));
+        $("flagMode").setAttribute("aria-pressed", String(mode === "flag"));
+        announce(mode === "flag" ? "Режим флажка включён — касание клетки поставит или снимет флажок." : "Режим копания включён.");
+      }
+
+      function playSound(kind) {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioContext) audioContext = new AudioContextClass();
+          if (audioContext.state === "suspended") audioContext.resume();
+          const now = audioContext.currentTime;
+          const notes = kind === "win" ? [523, 659, 784, 1047] :
+            kind === "explosion" ? [150, 95] :
+            kind === "cascade" ? [520, 670] :
+            kind === "flag" ? [390] : kind === "hint" ? [660, 880] : [480];
+          notes.forEach((frequency, index) => {
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            const at = now + index * (kind === "win" ? .12 : .035);
+            oscillator.type = kind === "explosion" ? "sawtooth" : "sine";
+            oscillator.frequency.setValueAtTime(frequency, at);
+            if (kind === "explosion") oscillator.frequency.exponentialRampToValueAtTime(Math.max(40, frequency * .48), at + .22);
+            gain.gain.setValueAtTime(.0001, at);
+            gain.gain.exponentialRampToValueAtTime(kind === "win" ? .09 : .045, at + .012);
+            gain.gain.exponentialRampToValueAtTime(.0001, at + (kind === "win" ? .24 : .13));
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(at);
+            oscillator.stop(at + (kind === "win" ? .25 : .14));
+          });
+        } catch (error) {
+          console.warn("Web Audio не удалось запустить.", error);
+        }
+      }
+
+      function showStats() {
+        lastFocus = document.activeElement;
+        $("gamesPlayed").textContent = String(stats.games);
+        $("gamesWon").textContent = String(stats.wins);
+        $("winRate").textContent = `${stats.games ? Math.round(stats.wins / stats.games * 100) : 0}%`;
+        const labels = [
+          ["beginner", "🟢 Новичок"], ["intermediate", "🟡 Любитель"], ["expert", "🔴 Профессионал"]
+        ];
+        const list = $("recordList");
+        list.replaceChildren();
+        labels.forEach(([key, label]) => {
+          const item = document.createElement("li");
+          const name = document.createElement("span");
+          const time = document.createElement("strong");
+          name.textContent = label;
+          time.textContent = Number.isFinite(Number(stats.best[key])) ? `${Number(stats.best[key]).toFixed(1)} с` : "—";
+          item.append(name, time);
+          list.append(item);
+        });
+        Object.keys(stats.best).filter((key) => key.startsWith("custom-")).sort().forEach((key) => {
+          const item = document.createElement("li");
+          const name = document.createElement("span");
+          const time = document.createElement("strong");
+          name.textContent = `⚙️ Свой режим · ${key.slice(7).replaceAll("-", " · ").replace("x", "×")}`;
+          time.textContent = `${Number(stats.best[key]).toFixed(1)} с`;
+          item.append(name, time);
+          list.append(item);
+        });
+        elements.statsModal.classList.add("open");
+        $("statsModal").querySelector(".modal-close").focus();
+      }
+
+      $("board").addEventListener("pointerdown", (event) => {
+        const button = event.target.closest(".cell");
+        if (!button) return;
+        const index = Number(button.dataset.index);
+        if (event.pointerType === "touch") {
+          handleCell(index, inputMode === "flag" ? "flag" : "dig");
+        } else if (event.button === 0) {
+          handleCell(index, "dig");
+        }
+      });
+      $("board").addEventListener("click", (event) => {
+        if (event.detail !== 0) return;
+        const button = event.target.closest(".cell");
+        if (!button) return;
+        handleCell(Number(button.dataset.index), inputMode === "flag" ? "flag" : "dig");
+      });
+      $("board").addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        const button = event.target.closest(".cell");
+        if (!button) return;
+        handleCell(Number(button.dataset.index), "flag");
+      });
+      $("board").addEventListener("auxclick", (event) => {
+        if (event.button === 2) event.preventDefault();
+      });
+
+      $("difficulty").addEventListener("change", () => {
+        const custom = elements.difficulty.value === "custom";
+        elements.custom.classList.toggle("visible", custom);
+        if (custom) elements.mines.max = String(Math.max(1, Number(elements.width.value) * Number(elements.height.value) - 9));
+        restart("Настройки изменены. Удачной игры!");
+      });
+      [elements.width, elements.height, elements.mines].forEach((input) => {
+        input.addEventListener("input", () => {
+          const width = Number(elements.width.value), height = Number(elements.height.value);
+          elements.mines.max = String(Math.max(1, Math.min(width * height - 9, 999)));
+        });
+        input.addEventListener("change", () => restart("Своё поле настроено. Удачной игры!"));
+      });
+      $("gameMode").addEventListener("change", () => restart("Режим игры изменён."));
+      $("themeSelect").addEventListener("change", () => { setTheme(elements.theme.value); restart(); });
+      $("lightToggle").addEventListener("change", () => setTheme(elements.theme.value));
+      $("restartButton").addEventListener("click", () => restart("Новая игра готова. Первый клик безопасен."));
+      $("hintButton").addEventListener("click", useHint);
+      $("digMode").addEventListener("click", () => setInputMode("dig"));
+      $("flagMode").addEventListener("click", () => setInputMode("flag"));
+      $("themeButton").addEventListener("click", () => {
+        const themes = ["modern", "retro", "cyber"];
+        const next = themes[(themes.indexOf(elements.theme.value) + 1) % themes.length];
+        elements.theme.value = next;
+        setTheme(next);
+        restart(`Тема изменена: ${next === "retro" ? "Windows 95/98" : next === "cyber" ? "Киберпанк" : "современная"}.`);
+      });
+      $("soundButton").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        $("soundButton").textContent = soundEnabled ? "🔊" : "🔇";
+        $("soundButton").setAttribute("aria-label", soundEnabled ? "Выключить звук" : "Включить звук");
+        if (soundEnabled) playSound("open");
+      });
+      $("statsButton").addEventListener("click", showStats);
+      document.querySelectorAll("[data-close]").forEach((button) => {
+        button.addEventListener("click", () => $(button.dataset.close).classList.remove("open"));
+      });
+      elements.statsModal.addEventListener("click", (event) => {
+        if (event.target === elements.statsModal) elements.statsModal.classList.remove("open");
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") elements.statsModal.classList.remove("open");
+      });
+      elements.statsModal.addEventListener("transitionend", () => {
+        if (!elements.statsModal.classList.contains("open") && lastFocus) lastFocus.focus();
+      });
+
+      setTheme(elements.theme.value);
+      restart();
+    })();
+  </script>
+</body>
+</html>
